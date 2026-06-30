@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los Cortes — Agendar corte</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ---- navegação entre telas sem JS ---- */
+  #step-cadastro:checked ~ .screen-cadastro{ display:block; }
+  #step-cadastro:checked ~ .screen-horario,
+  #step-cadastro:checked ~ .screen-confirma{ display:none; }
+
+  #step-horario:checked ~ .screen-horario{ display:block; }
+  #step-horario:checked ~ .screen-cadastro,
+  #step-horario:checked ~ .screen-confirma{ display:none; }
+
+  #step-confirma:checked ~ .screen-confirma{ display:block; }
+  #step-confirma:checked ~ .screen-cadastro,
+  #step-confirma:checked ~ .screen-horario{ display:none; }
+
+  /* ---- alternância cadastro completo / rápido ---- */
+  #modo-completo:checked ~ .opt-completo,
+  #modo-rapido:checked ~ .opt-rapido{
+    border-color:var(--gold);
+    background:var(--bg-elevated);
+  }
+  #modo-completo:checked ~ .opt-completo .opt-radio,
+  #modo-rapido:checked ~ .opt-rapido .opt-radio{
+    border-color:var(--gold);
+    background:var(--gold);
+  }
+  .form-completo, .form-rapido{ display:none; }
+  #modo-completo:checked ~ .form-completo{ display:block; }
+  #modo-rapido:checked ~ .form-rapido{ display:block; }
+
+  body{ min-height:100vh; }
+  .page{ padding:36px 0 70px; }
+  .top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; }
+  .top a.back{ font-size:.82rem; color:var(--text-faint); }
+  .top a.back:hover{ color:var(--gold); }
+
+  .progress{ display:flex; gap:.4rem; margin-bottom:2.2rem; }
+  .progress span{ flex:1; height:3px; background:var(--line); border-radius:3px; }
+  .progress span.on{ background:var(--gold); }
+
+  .center{ max-width:540px; margin:0 auto; }
+
+  h1.page-title{ font-size:1.9rem; margin:0 0 .3rem; }
+  p.page-sub{ color:var(--text-muted); font-size:.88rem; margin:0 0 1.8rem; }
+
+  /* ---- opções de cadastro ---- */
+  .opt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.6rem; }
+  .opt-card{
+    position:relative;
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:1.2rem 1.1rem;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .opt-radio{
+    width:16px; height:16px; border-radius:50%;
+    border:1.5px solid var(--line);
+    margin-bottom:.7rem;
+    transition:all .15s ease;
+  }
+  .opt-card h3{ font-size:.95rem; margin:0 0 .25rem; }
+  .opt-card p{ font-size:.78rem; color:var(--text-faint); margin:0; }
+
+  .screen-horario, .screen-confirma{ display:none; }
+
+  /* ---- grade de horários ---- */
+  .slot-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(86px,1fr));
+    gap:.6rem;
+    margin-bottom:1.8rem;
+  }
+  .slot{
+    position:relative;
+    text-align:center;
+    padding:.7rem .3rem;
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    font-size:.85rem;
+    font-weight:600;
+    color:var(--text-muted);
+    cursor:pointer;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .slot:hover{ border-color:var(--gold-dim); color:var(--text); }
+  input[type=radio].slot-input{ position:absolute; opacity:0; pointer-events:none; }
+  .slot-input:checked + .slot{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:#1A1510;
+  }
+  .slot-disabled{
+    opacity:.35;
+    text-decoration:line-through;
+    cursor:not-allowed;
+    pointer-events:none;
+  }
+
+  .barber-card{
+    display:flex; align-items:center; gap:.9rem;
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:1rem 1.1rem;
+    margin-bottom:1.6rem;
+  }
+  .barber-avatar{
+    width:42px; height:42px; border-radius:50%;
+    background:var(--bg-elevated); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue',sans-serif; color:var(--gold);
+  }
+
+  /* ---- confirmação ---- */
+  .confirm-icon{
+    width:56px; height:56px; border-radius:50%;
+    border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.6rem; color:var(--gold-bright);
+    margin:0 auto 1.2rem;
+  }
+  .summary-row{
+    display:flex; justify-content:space-between;
+    padding:.7rem 0; border-bottom:1px solid var(--line-soft);
+    font-size:.88rem;
+  }
+  .summary-row:last-child{ border-bottom:none; }
+  .summary-row .k{ color:var(--text-faint); }
+
+  @media (max-width:560px){
+    .opt-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page shell">
+  <div class="top">
+    <div class="brand">
+      <div class="brand-mark">LC</div>
+      <div class="brand-name">LOS <span>CORTES</span></div>
+    </div>
+    <a class="back" href="index.html">&larr; Início</a>
+  </div>
+
+  <input type="radio" name="step" id="step-cadastro" class="toggle-input" checked>
+  <input type="radio" name="step" id="step-horario" class="toggle-input">
+  <input type="radio" name="step" id="step-confirma" class="toggle-input">
+
+  <!-- ===================== ETAPA 1 — CADASTRO ===================== -->
+  <section class="screen-cadastro center">
+    <div class="progress"><span class="on"></span><span></span><span></span></div>
+    <h1 class="page-title display">Vamos agendar seu corte</h1>
+    <p class="page-sub">Escolha como deseja continuar</p>
+
+    <input type="radio" name="modo" id="modo-completo" class="toggle-input" checked>
+    <input type="radio" name="modo" id="modo-rapido" class="toggle-input">
+
+    <div class="opt-grid">
+      <label for="modo-completo" class="opt-card opt-completo">
+        <div class="opt-radio"></div>
+        <h3>Cadastro completo</h3>
+        <p>Salve seus dados e acompanhe seu histórico de cortes</p>
+      </label>
+      <label for="modo-rapido" class="opt-card opt-rapido">
+        <div class="opt-radio"></div>
+        <h3>Sem cadastro</h3>
+        <p>Agende rápido informando só seu nome</p>
+      </label>
+    </div>
+
+    <div class="card form-completo">
+      <div class="field-row">
+        <div class="field">
+          <label for="nome">Nome</label>
+          <input type="text" id="nome" placeholder="Seu nome">
+        </div>
+        <div class="field">
+          <label for="sobrenome">Sobrenome</label>
+          <input type="text" id="sobrenome" placeholder="Seu sobrenome">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="nasc">Data de nascimento</label>
+          <input type="date" id="nasc">
+        </div>
+        <div class="field">
+          <label for="cpf">CPF</label>
+          <input type="text" id="cpf" placeholder="000.000.000-00">
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="voce@email.com">
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="Crie uma senha">
+      </div>
+      <label for="step-horario" class="btn btn-primary btn-block">Continuar</label>
+    </div>
+
+    <div class="card form-rapido">
+      <div class="field-row">
+        <div class="field">
+          <label for="nome2">Nome</label>
+          <input type="text" id="nome2" placeholder="Seu nome">
+        </div>
+        <div class="field">
+          <label for="sobrenome2">Sobrenome</label>
+          <input type="text" id="sobrenome2" placeholder="Seu sobrenome">
+        </div>
+      </div>
+      <label for="step-horario" class="btn btn-primary btn-block">Continuar</label>
+    </div>
+  </section>
+
+  <!-- ===================== ETAPA 2 — ESCOLHER HORÁRIO ===================== -->
+  <section class="screen-horario center">
+    <div class="progress"><span class="on"></span><span class="on"></span><span></span></div>
+    <h1 class="page-title display">Escolha o horário</h1>
+    <p class="page-sub">Horários disponíveis para hoje, terça-feira 30/06 &middot; encontros a cada 30 min</p>
+
+    <div class="barber-card">
+      <div class="barber-avatar">R</div>
+      <div>
+        <div style="font-weight:600; font-size:.92rem;">Rafael &mdash; Barbeiro</div>
+        <div class="faint" style="font-size:.78rem;">Corte + Barba &middot; 40 min</div>
+      </div>
+    </div>
+
+    <div class="slot-grid">
+      <input type="radio" name="slot" id="s0900" class="slot-input"><label for="s0900" class="slot">09:00</label>
+      <span class="slot slot-disabled">09:30</span>
+      <input type="radio" name="slot" id="s1000" class="slot-input"><label for="s1000" class="slot">10:00</label>
+      <span class="slot slot-disabled">10:30</span>
+      <input type="radio" name="slot" id="s1100" class="slot-input" checked><label for="s1100" class="slot">11:00</label>
+      <input type="radio" name="slot" id="s1130" class="slot-input"><label for="s1130" class="slot">11:30</label>
+      <input type="radio" name="slot" id="s1200" class="slot-input"><label for="s1200" class="slot">12:00</label>
+      <span class="slot slot-disabled">12:30</span>
+      <span class="slot slot-disabled">13:00</span>
+      <span class="slot slot-disabled">13:30</span>
+      <input type="radio" name="slot" id="s1400" class="slot-input"><label for="s1400" class="slot">14:00</label>
+      <input type="radio" name="slot" id="s1430" class="slot-input"><label for="s1430" class="slot">14:30</label>
+      <span class="slot slot-disabled">15:00</span>
+      <input type="radio" name="slot" id="s1530" class="slot-input"><label for="s1530" class="slot">15:30</label>
+      <input type="radio" name="slot" id="s1600" class="slot-input"><label for="s1600" class="slot">16:00</label>
+      <span class="slot slot-disabled">16:30</span>
+      <input type="radio" name="slot" id="s1700" class="slot-input"><label for="s1700" class="slot">17:00</label>
+      <input type="radio" name="slot" id="s1730" class="slot-input"><label for="s1730" class="slot">17:30</label>
+      <span class="slot slot-disabled">18:00</span>
+      <input type="radio" name="slot" id="s1830" class="slot-input"><label for="s1830" class="slot">18:30</label>
+      <input type="radio" name="slot" id="s1900" class="slot-input"><label for="s1900" class="slot">19:00</label>
+    </div>
+
+    <label for="step-confirma" class="btn btn-primary btn-block">Agendar horário selecionado</label>
+  </section>
+
+  <!-- ===================== ETAPA 3 — CONFIRMAÇÃO ===================== -->
+  <section class="screen-confirma center">
+    <div class="progress"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+
+    <div class="card" style="text-align:center; padding:2.2rem 1.6rem;">
+      <div class="confirm-icon">&#10003;</div>
+      <h1 class="page-title display" style="font-size:1.6rem;">Corte agendado!</h1>
+      <p class="page-sub" style="margin-bottom:1.6rem;">Te esperamos na Los Cortes</p>
+
+      <div style="text-align:left;">
+        <div class="summary-row"><span class="k">Cliente</span><span>Você</span></div>
+        <div class="summary-row"><span class="k">Barbeiro</span><span>Rafael</span></div>
+        <div class="summary-row"><span class="k">Serviço</span><span>Corte + Barba</span></div>
+        <div class="summary-row"><span class="k">Data</span><span>30/06/2026</span></div>
+        <div class="summary-row"><span class="k">Horário</span><span>11:00</span></div>
+      </div>
+    </div>
+
+    <a href="index.html" class="btn btn-ghost btn-block" style="margin-top:1.2rem;">Voltar para o início</a>
+  </section>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los Cortes</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px 20px;
+    position:relative;
+  }
+  .hero-logo{
+    width:74px; height:74px;
+    border:2px solid var(--gold);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:2rem;
+    color:var(--gold-bright);
+    margin-bottom:1.4rem;
+  }
+  .hero h1{
+    font-size:clamp(2.6rem, 7vw, 4.4rem);
+    margin:0;
+  }
+  .hero h1 span{ color:var(--gold); }
+  .hero p.tag{
+    margin:.7rem 0 2.6rem;
+    color:var(--text-muted);
+    font-size:1rem;
+  }
+  .choices{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.1rem;
+    width:100%;
+    max-width:640px;
+  }
+  .choice-card{
+    background:var(--bg-card);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:2rem 1.4rem;
+    text-align:left;
+    transition:border-color .18s ease, transform .18s ease;
+  }
+  .choice-card:hover{
+    border-color:var(--gold-dim);
+    transform:translateY(-3px);
+  }
+  .choice-icon{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.6rem;
+    color:var(--gold);
+    margin-bottom:.9rem;
+  }
+  .choice-card h2{
+    font-family:'Bebas Neue',sans-serif;
+    font-weight:400;
+    font-size:1.5rem;
+    letter-spacing:.03em;
+    margin:0 0 .4rem;
+  }
+  .choice-card p{
+    color:var(--text-muted);
+    font-size:.88rem;
+    margin:0 0 1.4rem;
+  }
+  @media (max-width:560px){
+    .choices{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="hero-logo">LC</div>
+    <h1 class="display">LOS <span>CORTES</span></h1>
+    <div class="fade-rule short" style="margin:14px auto 0;"></div>
+    <p class="tag">Barbearia &mdash; agendamento simples, corte certo.</p>
+
+    <div class="choices">
+      <a class="choice-card" href="barbeiro.html">
+        <div class="choice-icon">01</div>
+        <h2>Sou Barbeiro</h2>
+        <p>Acesse a agenda, gerencie horários e cadastre produtos da loja.</p>
+        <span class="btn btn-primary btn-block">Entrar como barbeiro</span>
+      </a>
+
+      <a class="choice-card" href="cliente.html">
+        <div class="choice-icon">02</div>
+        <h2>Sou Cliente</h2>
+        <p>Cadastre-se rapidamente e escolha o melhor horário para o seu corte.</p>
+        <span class="btn btn-ghost btn-block">Agendar um corte</span>
+      </a>
+    </div>
+  </div>
+
+</body>
+</html>

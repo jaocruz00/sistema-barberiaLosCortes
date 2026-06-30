@@ -1,0 +1,191 @@
+/* ============================================
+   LOS CORTES — Identidade visual
+   Paleta: carvão quente + latão (fade dourado)
+   Display: Bebas Neue · Corpo: Inter
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg: #15120E;
+  --bg-elevated: #1D1812;
+  --bg-card: #211B14;
+  --line: #3A3128;
+  --line-soft: #2A241C;
+  --text: #F3ECDE;
+  --text-muted: #A89A84;
+  --text-faint: #6F6454;
+  --gold: #C9A24B;
+  --gold-bright: #E3BD66;
+  --gold-dim: #8C7038;
+  --green: #6E9B6E;
+  --green-bg: #1C2419;
+  --red: #BD5C4E;
+  --red-bg: #271815;
+  --radius: 3px;
+  --shadow: 0 12px 30px -10px rgba(0,0,0,.6);
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(201,162,75,.08), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; margin:0; padding:0; }
+input,select,button,textarea{ font-family:inherit; }
+
+/* ---------- Tipografia ---------- */
+.display{
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:.04em;
+  font-weight:400;
+  line-height:1;
+}
+.eyebrow{
+  font-size:.72rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--gold);
+  font-weight:600;
+}
+.muted{ color:var(--text-muted); }
+.faint{ color:var(--text-faint); }
+
+/* ---------- Logo / marca ---------- */
+.brand{
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+}
+.brand-mark{
+  width:34px; height:34px;
+  border:1.5px solid var(--gold);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.05rem;
+  color:var(--gold-bright);
+  flex-shrink:0;
+}
+.brand-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.35rem;
+  letter-spacing:.06em;
+}
+.brand-name span{ color:var(--gold); }
+
+/* ---------- O "fade" — elemento de assinatura ----------
+   Uma faixa degradê que vai do dourado ao transparente,
+   referência visual ao degradê (fade) de corte de cabelo.
+   Usada como divisor, sublinhado de seção e indicador ativo. */
+.fade-rule{
+  height:3px;
+  width:100%;
+  background:linear-gradient(90deg, var(--gold) 0%, var(--gold-dim) 38%, transparent 78%);
+  border-radius:2px;
+}
+.fade-rule.short{ width:58px; }
+
+/* ---------- Layout utilitário ---------- */
+.shell{ max-width:1180px; margin:0 auto; padding:0 28px; }
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  padding:.75rem 1.4rem;
+  border-radius:var(--radius);
+  border:1px solid transparent;
+  font-weight:600;
+  font-size:.92rem;
+  cursor:pointer;
+  transition:transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.btn:active{ transform:scale(.98); }
+.btn-primary{
+  background:var(--gold);
+  color:#1A1510;
+}
+.btn-primary:hover{ background:var(--gold-bright); }
+.btn-ghost{
+  background:transparent;
+  border-color:var(--line);
+  color:var(--text);
+}
+.btn-ghost:hover{ border-color:var(--gold-dim); color:var(--gold-bright); }
+.btn-block{ width:100%; }
+.btn-sm{ padding:.5rem 1rem; font-size:.8rem; }
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  padding:1.5rem;
+}
+
+/* ---------- Formulários ---------- */
+.field{ margin-bottom:1.05rem; }
+.field label{
+  display:block;
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  margin-bottom:.45rem;
+}
+.field input,
+.field select{
+  width:100%;
+  background:var(--bg-elevated);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.72rem .85rem;
+  color:var(--text);
+  font-size:.95rem;
+  outline:none;
+  transition:border-color .15s ease;
+}
+.field input::placeholder{ color:var(--text-faint); }
+.field input:focus,
+.field select:focus{ border-color:var(--gold); }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+.badge{
+  display:inline-block;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:.22rem .55rem;
+  border-radius:20px;
+}
+.badge-livre{ background:var(--green-bg); color:var(--green); }
+.badge-ocupado{ background:var(--red-bg); color:var(--red); }
+
+/* ---------- Toggle estilo "checkbox hack" (sem JS) ---------- */
+.toggle-input{ position:absolute; opacity:0; pointer-events:none; }
+
+/* ---------- Scrollbar discreta ---------- */
+::-webkit-scrollbar{ width:9px; height:9px; }
+::-webkit-scrollbar-thumb{ background:var(--line); border-radius:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+
+/* ---------- Foco visível (acessibilidade) ---------- */
+a:focus-visible, button:focus-visible, input:focus-visible,
+label:focus-within{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px){
+  .shell{ padding:0 18px; }
+  .field-row{ grid-template-columns:1fr; }
+}
